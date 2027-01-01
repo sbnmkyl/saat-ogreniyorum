@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saati öğreniyorum</title>
+<meta name="claude:search" content="Çocuklar için Türkçe saat okuma dersi ve alıştırma sayfası. Dokuz ekranlık konu anlatımı akrep, yelkovan, tam saat, buçuk, çeyrek, geçiyor ve var kavramlarını renkli bir analog saat üzerinde adım adım gösterir. Ardından çocuk altı seviyeli alıştırmada saati okur ya da kolları çevirerek saati kurar, ipucu alır ve yıldız toplar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Düzen fikri: solda büyük saat, sağda tek fikirlik anlatım. Renkler hep aynı anlamı taşır. */
+:root{
+  color-scheme: light;
+  --zemin:#EEF3FA;
+  --kart:#FFFFFF;
+  --murekkep:#1B2A41;
+  --soluk:#5B6B82;
+  --cizgi:#D5DEEA;
+  --akrep:#E4572E;     /* kısa kol, saat */
+  --yelkovan:#1F6FEB;  /* uzun kol, dakika */
+  --geciyor:#1E9E5A;   /* sağ yarı */
+  --var:#8B3FC7;       /* sol yarı */
+  --sari:#FFC93C;
+  --baslik:"Baloo 2","Nunito",system-ui,sans-serif;
+  --govde:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--zemin);color:var(--murekkep);font-family:var(--govde);font-size:18px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--murekkep);outline-offset:2px}
+.sayfa{max-width:960px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:14px}
+
+.ust{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ust h1{font-family:var(--baslik);font-size:28px;line-height:1.1;margin:0;flex:1 1 auto}
+.yildiz{font-family:var(--baslik);font-weight:700;background:var(--kart);border:2px solid var(--cizgi);border-radius:999px;padding:2px 14px;display:flex;align-items:center;gap:6px}
+.yildiz svg{width:22px;height:22px}
+.sekmeler{display:flex;gap:6px;background:var(--kart);border:2px solid var(--cizgi);border-radius:999px;padding:4px}
+.sekmeler button{border:0;background:transparent;border-radius:999px;padding:6px 16px;font-weight:800}
+.sekmeler button[aria-selected="true"]{background:var(--murekkep);color:#fff}
+
+.noktalar{display:flex;flex-wrap:wrap;gap:6px}
+.noktalar button{width:36px;height:36px;border-radius:50%;border:2px solid var(--cizgi);background:var(--kart);font-weight:800;font-size:15px}
+.noktalar button.bitti{background:#DDF3E6;border-color:var(--geciyor)}
+.noktalar button[aria-current="true"]{background:var(--murekkep);color:#fff;border-color:var(--murekkep)}
+
+.kart{background:var(--kart);border-radius:22px;border:2px solid var(--cizgi);padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media (max-width:720px){.kart{grid-template-columns:1fr;padding:16px}}
+.saatkutu{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.saatkutu svg{width:100%;max-width:360px;height:auto;display:block}
+.cevir{touch-action:none;cursor:grab;width:100%;display:flex;justify-content:center}
+.altyazi{font-family:var(--baslik);font-size:26px;font-weight:700;text-align:center;line-height:1.2;min-height:32px}
+.dugmeler{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.anlatim{display:flex;flex-direction:column;gap:12px;min-width:0}
+.etiket{font-weight:800;color:var(--soluk);font-size:15px;letter-spacing:.04em;text-transform:uppercase}
+.anlatim h2{font-family:var(--baslik);font-size:32px;line-height:1.1;margin:0;text-wrap:balance}
+.anlatim p{margin:0;max-width:34em}
+.buyuk{font-family:var(--baslik);font-size:24px;font-weight:700;line-height:1.25}
+.a{color:var(--akrep);font-weight:800}
+.y{color:var(--yelkovan);font-weight:800}
+.g{color:var(--geciyor);font-weight:800}
+.v{color:var(--var);font-weight:800}
+.kural{border-left:6px solid var(--sari);background:#FFF8E0;border-radius:0 14px 14px 0;padding:10px 14px;font-weight:700}
+.adimlar{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:adim}
+.adimlar li{counter-increment:adim;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.adimlar li::before{content:counter(adim);width:32px;height:32px;border-radius:50%;background:var(--murekkep);color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px}
+.dortlu{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dortlu div{border:2px solid var(--cizgi);border-radius:14px;padding:8px 10px;font-weight:700;font-size:16px;line-height:1.3}
+.dortlu div.yanik{border-color:var(--murekkep);background:#FFF8E0}
+
+.soru{border-top:2px dashed var(--cizgi);padding-top:12px;display:flex;flex-direction:column;gap:10px}
+.soru .q{font-weight:800}
+.secenekler{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.secenekler{grid-template-columns:1fr}}
+.sec{border:2px solid var(--cizgi);background:var(--kart);border-radius:16px;padding:12px 10px;font-family:var(--baslik);font-size:22px;font-weight:700;line-height:1.15;min-height:60px;box-shadow:0 3px 0 var(--cizgi)}
+.sec:hover{border-color:var(--murekkep)}
+.sec.dogru{background:#DDF3E6;border-color:var(--geciyor);box-shadow:0 3px 0 var(--geciyor)}
+.sec.yanlis{background:#FDE7E1;border-color:var(--akrep);box-shadow:none;opacity:.6}
+.sec:disabled{cursor:default}
+.geri{border-radius:14px;padding:10px 14px;font-weight:700;min-height:20px}
+.geri.iyi{background:#DDF3E6}
+.geri.tekrar{background:#FDE7E1}
+.geri:empty{display:none}
+.btn{border:2px solid var(--murekkep);background:var(--kart);border-radius:14px;padding:8px 16px;font-weight:800;box-shadow:0 3px 0 var(--murekkep)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--murekkep)}
+.btn.ana{background:var(--murekkep);color:#fff;box-shadow:0 3px 0 #000}
+.btn.ipucu{border-color:var(--sari);box-shadow:0 3px 0 #D9A400;background:#FFF8E0}
+.btn:disabled{opacity:.4;cursor:default}
+.gezin{display:flex;justify-content:space-between;gap:10px}
+.ipuclari{display:flex;flex-direction:column;gap:6px}
+.ipuclari div{background:#FFF8E0;border-radius:12px;padding:8px 12px;font-weight:700}
+
+.secim{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.secim .ad{font-weight:800;color:var(--soluk);font-size:15px;width:100%}
+.cip{border:2px solid var(--cizgi);background:var(--kart);border-radius:999px;padding:6px 14px;font-weight:800;font-size:16px}
+.cip[aria-pressed="true"]{background:var(--murekkep);color:#fff;border-color:var(--murekkep)}
+.cip small{font-weight:700;opacity:.8}
+.cubuk{height:14px;background:var(--zemin);border-radius:999px;overflow:hidden;border:2px solid var(--cizgi)}
+.cubuk i{display:block;height:100%;background:var(--sari);transition:width .3s}
+.hedef{font-family:var(--baslik);font-size:30px;font-weight:800;line-height:1.15}
+@keyframes zipla{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.zipla{animation:zipla .45s}
+@media (prefers-reduced-motion:reduce){.zipla{animation:none}.cubuk i{transition:none}}
+</style>
+</head>
+<body>
+<div class="sayfa">
+  <header class="ust">
+    <h1>Saati öğreniyorum</h1>
+    <div class="yildiz" id="yildizKutu" title="Topladığın yıldızlar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFC93C" stroke="#D9A400" stroke-width="1.2" stroke-linejoin="round" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+      <span id="yildizSayi">0</span>
+    </div>
+    <div class="sekmeler" role="tablist">
+      <button role="tab" id="sekDers" aria-selected="true">Konu anlatımı</button>
+      <button role="tab" id="sekUyg" aria-selected="false">Uygulama</button>
+    </div>
+  </header>
+  <main id="ana"></main>
+</div>
+
+<script>
+"use strict";
+/* ---------- Türkçe saat dili ---------- */
+// Ekler: belirtme (3'ü ... geçiyor), yönelme (5'e ... var), bulunma (yelkovan 4'te)
+const BELIRTME=[,"1'i","2'yi","3'ü","4'ü","5'i","6'yı","7'yi","8'i","9'u","10'u","11'i","12'yi"];
+const YONELME =[,"1'e","2'ye","3'e","4'e","5'e","6'ya","7'ye","8'e","9'a","10'a","11'e","12'ye"];
+const BULUNMA =[,"1'de","2'de","3'te","4'te","5'te","6'da","7'de","8'de","9'da","10'da","11'de","12'de"];
+const saatOf=t=>{const h=Math.floor(((t%720)+720)%720/60);return h===0?12:h};
+const dakOf=t=>(((t%720)+720)%720)%60;
+const sonraki=h=>h%12+1;
+const T=(h,m)=>(h%12)*60+m;
+
+function oku(t){ // düz metin
+  const h=saatOf(t),m=dakOf(t);
+  if(m===0) return "Saat "+h;
+  if(m===30) return "Saat "+h+" buçuk";
+  if(m<30) return "Saat "+BELIRTME[h]+" "+(m===15?"çeyrek":m)+" geçiyor";
+  return "Saat "+YONELME[sonraki(h)]+" "+(m===45?"çeyrek":60-m)+" var";
+}
+function okuRenkli(t){
+  const h=saatOf(t),m=dakOf(t);
+  if(m===0) return 'Saat <span class="a">'+h+'</span>';
+  if(m===30) return 'Saat <span class="a">'+h+'</span> <span class="y">buçuk</span>';
+  if(m<30) return 'Saat <span class="a">'+BELIRTME[h]+'</span> <span class="y">'+(m===15?"çeyrek":m)+'</span> <span class="g">geçiyor</span>';
+  return 'Saat <span class="a">'+YONELME[sonraki(h)]+'</span> <span class="y">'+(m===45?"çeyrek":60-m)+'</span> <span class="v">var</span>';
+}
+const beserSay=k=>Array.from({length:k},(_,i)=>(i+1)*5).join(", ");
+function ipuclari(t){ // adım adım çözüm
+  const h=saatOf(t),m=dakOf(t),k=m/5,n=sonraki(h);
+  if(m===0) return ['<span class="y">Yelkovan</span> (uzun kol) tam 12\'de. Demek ki tam saat.','<span class="a">Akrep</span> (kısa kol) '+BULUNMA[h]+'.','Cevap: '+okuRenkli(t)];
+  if(m===30) return ['<span class="y">Yelkovan</span> 6\'da. Yarım tur atmış. Buna buçuk deriz.','<span class="a">Akrep</span> '+h+' ile '+n+' arasında. Geçtiği sayı '+h+'.','Cevap: '+okuRenkli(t)];
+  if(m<30) return ['<span class="y">Yelkovan</span> sağ tarafta. Öyleyse <span class="g">geçiyor</span> diyeceğiz.','<span class="a">Akrep</span> '+BELIRTME[h]+' geçmiş.','<span class="y">Yelkovan</span> '+BULUNMA[k]+'. Beşer say: '+beserSay(k)+'. '+(m===15?'15 dakikaya çeyrek deriz.':m+' dakika.'),'Cevap: '+okuRenkli(t)];
+  const kalan=(60-m)/5;
+  return ['<span class="y">Yelkovan</span> sol tarafta. Öyleyse <span class="v">var</span> diyeceğiz.','<span class="a">Akrep</span> '+YONELME[n]+' doğru gidiyor. Daha varmadı.','<span class="y">Yelkovan</span> '+BULUNMA[k]+'. 12\'ye kadar beşer say: '+beserSay(kalan)+'. '+(m===45?'15 dakikaya çeyrek deriz.':(60-m)+' dakika kaldı.'),'Cevap: '+okuRenkli(t)];
+}
+
+/* ---------- Saat çizimi ---------- */
+const P=(r,derece)=>{const a=derece*Math.PI/180;return [(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)]};
+function dilim(r,bas,bit,renk,op){
+  const [x1,y1]=P(r,bas),[x2,y2]=P(r,bit),buyuk=(bit-bas)>180?1:0;
+  return '<path d="M0 0L'+x1+' '+y1+'A'+r+' '+r+' 0 '+buyuk+' 1 '+x2+' '+y2+'Z" fill="'+renk+'" opacity="'+op+'"/>';
+}
+// sec: {yari:true, dilim:dk, dkEtiket:'hepsi'|'gec'|'var'|[..], vurgu:[sayılar], adlar:true}
+function saatSVG(t,sec){
+  sec=sec||{};
+  const m=dakOf(t), hTam=((t%720)+720)%720/60;
+  let s='<svg viewBox="-112 -112 224 224" role="img" aria-label="'+(sec.gizli?'Analog saat':oku(t))+'">';
+  s+='<circle r="86" fill="#fff" stroke="#1B2A41" stroke-width="5"/>';
+  if(sec.yari){s+=dilim(83,0,180,'#1E9E5A',.16)+dilim(83,180,360,'#8B3FC7',.16);}
+  if(sec.dilim){s+=dilim(83,0,sec.dilim*6,'#1F6FEB',.2);}
+  if(sec.dortluk){for(let i=0;i<4;i++){const [x,y]=P(83,i*90);s+='<line x1="0" y1="0" x2="'+x+'" y2="'+y+'" stroke="#1B2A41" stroke-width="1.5" stroke-dasharray="4 4"/>';}}
+  for(let i=0;i<60;i++){const bes=i%5===0,[x1,y1]=P(83,i*6),[x2,y2]=P(bes?75:79,i*6);
+    s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#1B2A41" stroke-width="'+(bes?2.4:1)+'" opacity="'+(bes?1:.45)+'"/>';}
+  for(let n=1;n<=12;n++){const [x,y]=P(62,n*30),vur=sec.vurgu&&sec.vurgu.includes(n);
+    if(vur) s+='<circle cx="'+x+'" cy="'+y+'" r="12.5" fill="#FFC93C"/>';
+    s+='<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="19" fill="#1B2A41">'+n+'</text>';}
+  if(sec.dkEtiket){for(let n=1;n<=12;n++){
+    let yazi=null,renk='#1F6FEB';
+    if(sec.dkEtiket==='hepsi'){ if(!sec.dkSinir||n<=sec.dkSinir) yazi=n*5; }
+    else if(sec.dkEtiket==='gec'){ if(n<=6) {yazi=n*5;renk='#1E9E5A';} }
+    else if(sec.dkEtiket==='var'){ if(n>6&&n<12){yazi=60-n*5;renk='#8B3FC7';} }
+    else if(sec.dkEtiket==='iki'){ if(n<6){yazi=n*5;renk='#1E9E5A';} else if(n>6&&n<12){yazi=60-n*5;renk='#8B3FC7';} }
+    if(yazi!==null){const [x,y]=P(100,n*30);
+      s+='<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-family="Nunito,sans-serif" font-weight="800" font-size="12.5" fill="'+renk+'">'+yazi+'</text>';}
+  }}
+  const [hx,hy]=P(40,hTam*30),[mx,my]=P(68,m*6);
+  s+='<line x1="0" y1="0" x2="'+mx+'" y2="'+my+'" stroke="#1F6FEB" stroke-width="5" stroke-linecap="round"/>';
+  s+='<line x1="0" y1="0" x2="'+hx+'" y2="'+hy+'" stroke="#E4572E" stroke-width="8" stroke-linecap="round"/>';
+  s+='<circle r="6" fill="#1B2A41"/>';
+  if(sec.adlar){const [ax,ay]=P(24,hTam*30+38),[yx,yy]=P(50,m*6-20);
+    s+='<text x="'+ax+'" y="'+ay+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="10" fill="#E4572E">akrep</text>';
+    s+='<text x="'+yx+'" y="'+yy+'" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="10" fill="#1F6FEB">yelkovan</text>';}
+  return s+'</svg>';
+}
+
+/* ---------- Durum ---------- */
+const ANAHTAR='saat-ogreniyorum-v1';
+let D={gorunum:'ders',ders:0,bitenDers:[],yildiz:0,mod:'oku',seviye:0,ilerleme:[0,0,0,0,0,0]};
+function kaydet(){try{localStorage.setItem(ANAHTAR,JSON.stringify(D))}catch(e){}}
+function yukle(ek){
+  try{const s=JSON.parse(localStorage.getItem(ANAHTAR)||'null');if(s&&typeof s==='object')Object.assign(D,s)}catch(e){}
+  if(ek&&typeof ek==='object'&&'ders' in ek)Object.assign(D,ek);
+  if(!Array.isArray(D.ilerleme)||D.ilerleme.length!==6)D.ilerleme=[0,0,0,0,0,0];
+  if(!Array.isArray(D.bitenDers))D.bitenDers=[];
+}
+const $=id=>document.getElementById(id);
+const ana=$('ana');
+function yildizVer(n){D.yildiz+=n;$('yildizSayi').textContent=D.yildiz;const k=$('yildizKutu');k.classList.remove('zipla');void k.offsetWidth;k.classList.add('zipla');kaydet();}
+let zamanlayici=null;
+function durdur(){if(zamanlayici){clearInterval(zamanlayici);zamanlayici=null}}
+const karistir=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rast=a=>a[Math.floor(Math.random()*a.length)];
+
+/* Sesli okuma: cihazda Türkçe ses varsa düğme görünür */
+function trSes(){try{return (speechSynthesis.getVoices()||[]).find(v=>/^tr/i.test(v.lang))}catch(e){return null}}
+function soyle(metin){try{const v=trSes();if(!v)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(metin);u.voice=v;u.lang='tr-TR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function dinleDugmesi(metinFn){
+  const b=document.createElement('button');b.className='btn';b.textContent='Dinle';b.hidden=!trSes();
+  b.onclick=()=>soyle(metinFn());
+  try{speechSynthesis.addEventListener('voiceschanged',()=>{b.hidden=!trSes()})}catch(e){}
+  return b;
+}
+
+/* Kolu parmakla çevirme */
+function cevrilebilir(kutu,al,ver){
+  let tut=false;
+  const hesap=e=>{const r=kutu.querySelector('svg').getBoundingClientRect();
+    const x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2);
+    let aci=Math.atan2(x,-y)*180/Math.PI;if(aci<0)aci+=360;
+    const yeni=(Math.round(aci/30)*5)%60,t=al(),eski=dakOf(t);
+    if(yeni===eski)return;
+    let fark=yeni-eski;if(fark<-30)fark+=60;else if(fark>30)fark-=60;
+    ver(((t+fark)%720+720)%720);};
+  kutu.addEventListener('pointerdown',e=>{tut=true;try{kutu.setPointerCapture(e.pointerId)}catch(_){ }hesap(e)});
+  kutu.addEventListener('pointermove',e=>{if(tut)hesap(e)});
+  const birak=()=>{tut=false};
+  kutu.addEventListener('pointerup',birak);kutu.addEventListener('pointercancel',birak);
+}
+
+/* ---------- Dersler ---------- */
+const DERSLER=[
+ {baslik:'Saatin yüzü',t:T(10,10),sec:{},
+  govde:'<p class="buyuk">Saatin üstünde 1\'den 12\'ye kadar sayılar var.</p><p>En üstte 12 durur. Sayılar sağa doğru sırayla dizilir: 1, 2, 3…</p><p>Ortada iki kol var. Kollar hep aynı yöne, sayıların büyüdüğü yöne döner.</p>',
+  dugme:{ad:'Kolları döndür',is:c=>{let n=0;durdur();zamanlayici=setInterval(()=>{c.ver(c.al()+5);if(++n>=24)durdur()},90)}},
+  soru:{q:'Saatin en üstünde hangi sayı var?',sec:['6','12','3','1'],dogru:'12',neden:'En üstte 12 var. Kollar turu hep 12\'den başlatır.'}},
+ {baslik:'Akrep ve yelkovan',t:T(2,0),sec:{adlar:true},
+  govde:'<p class="buyuk"><span class="a">Kısa kol: akrep.</span> Saati gösterir.</p><p class="buyuk"><span class="y">Uzun kol: yelkovan.</span> Dakikayı gösterir.</p><div class="kural">Aklında tutmanın yolu: “Akrep” kısa bir kelime, kısa kolun adı. “Yelkovan” uzun bir kelime, uzun kolun adı.</div><p>Akrep yavaştır. Yelkovan hızlıdır, o bir tur atınca akrep bir sayı ilerler.</p>',
+  dugme:{ad:'Yelkovana bir tur attır',is:c=>{let n=0;durdur();zamanlayici=setInterval(()=>{c.ver(c.al()+5);if(++n>=12)durdur()},160)}},
+  soru:{q:'Saati hangi kol gösterir?',sec:['Kısa kol (akrep)','Uzun kol (yelkovan)'],dogru:'Kısa kol (akrep)',neden:'Kısa kol akreptir ve saati gösterir.'}},
+ {baslik:'Tam saat',t:T(3,0),sec:{vurgu:[12]},canli:true,
+  govde:'<p class="buyuk"><span class="y">Yelkovan</span> tam 12\'deyse saat tamdır.</p><p>O zaman sadece <span class="a">akrebe</span> bakarsın. Akrep hangi sayıdaysa saat odur.</p><div class="kural">Yelkovan 12\'de, akrep 3\'te: Saat 3.</div>',
+  dugme:{ad:'1 saat ilerlet',is:c=>c.ver(c.al()+60)},
+  soru:{q:'Yelkovan 12\'de, akrep 7\'de. Saat kaç?',sec:['Saat 12','Saat 7','Saat 6','Saat 8'],dogru:'Saat 7',neden:'Yelkovan 12\'de olduğu için tam saat. Akrep 7\'de, yani saat 7.'}},
+ {baslik:'Yelkovanın gizli sayıları',t:T(3,0),sec:{dkEtiket:'hepsi',dkSinir:0},
+  govde:'<p class="buyuk">Yelkovan için her sayı <span class="y">5 dakika</span> eder.</p><p>Yelkovan 1\'deyse 5 dakika, 2\'deyse 10 dakika, 3\'teyse 15 dakika. Hep beşer beşer sayarız.</p><div class="kural">Yelkovan tam bir tur atarsa 60 dakika geçer. 60 dakika 1 saattir.</div><p>Düğmeye bas, yelkovanla birlikte yüksek sesle say.</p>',
+  dugme:{ad:'Beşer beşer say',is:c=>{let k=0;durdur();c.ver(T(3,0),{dkEtiket:'hepsi',dkSinir:0});c.yaz('Başla!');
+     zamanlayici=setInterval(()=>{k++;c.ver(T(3,0)+k*5,{dkEtiket:'hepsi',dkSinir:k,vurgu:[k]});c.yaz('<span class="y">'+k*5+'</span>');if(k>=12){durdur();c.yaz('<span class="y">60 dakika</span> = 1 saat')}},750)}},
+  soru:{q:'Yelkovan 4\'te duruyor. Kaç dakika eder?',sec:['4 dakika','20 dakika','40 dakika','15 dakika'],dogru:'20 dakika',neden:'Beşer say: 5, 10, 15, 20. Yelkovan 4\'teyse 20 dakika.'}},
+ {baslik:'Buçuk',t:T(3,30),sec:{dilim:30,vurgu:[6]},canli:true,
+  govde:'<p class="buyuk"><span class="y">Yelkovan</span> 6\'daysa buçuk deriz.</p><p>Yelkovan 12\'den 6\'ya geldi, yani yarım tur attı. Yarım saat 30 dakikadır.</p><p><span class="a">Akrep</span> de boş durmadı, iki sayının tam ortasına geldi. Akrebin <b>geçtiği</b> sayıyı söyleriz.</p><div class="kural">Akrep 3 ile 4\'ün ortasında, yelkovan 6\'da: Saat 3 buçuk.</div>',
+  dugme:{ad:'1 saat ilerlet',is:c=>c.ver(c.al()+60)},
+  soru:{q:'Yelkovan 6\'da. Akrep 8 ile 9\'un ortasında. Saat kaç?',sec:['Saat 9 buçuk','Saat 8 buçuk','Saat 6 buçuk','Saat 8'],dogru:'Saat 8 buçuk',neden:'Akrep 8\'i geçmiş, 9\'a daha varmamış. Geçtiği sayıyı söyleriz: 8 buçuk.'}},
+ {baslik:'Çeyrek',t:T(4,15),sec:{dilim:15,dortluk:true,vurgu:[3]},canli:true,
+  govde:'<p class="buyuk">Saati pizza gibi 4 eş dilime böl. Bir dilime <span class="y">çeyrek</span> denir.</p><p>Bir tur 60 dakikaydı. Dörde bölünce her dilim 15 dakika olur.</p><div class="kural">Çeyrek = 15 dakika. Yelkovan 3\'teyse ilk çeyrek dolmuştur.</div><p>“15” demek yerine “çeyrek” deriz. Saat 4\'ü 15 geçiyor yerine: Saat 4\'ü çeyrek geçiyor.</p>',
+  dugme:{ad:'Dilim dilim ilerlet',is:c=>{const m=(dakOf(c.al())+15)%60;c.ver(T(4,m),{dilim:m||60,dortluk:true,vurgu:[m?m/5:12]})}},
+  soru:{q:'Çeyrek kaç dakikadır?',sec:['5 dakika','30 dakika','15 dakika','60 dakika'],dogru:'15 dakika',neden:'60 dakikayı 4 dilime bölünce her dilim 15 dakika olur.'}},
+ {baslik:'Geçiyor',t:T(3,20),sec:{yari:true,dkEtiket:'gec'},canli:true,
+  govde:'<p class="buyuk"><span class="y">Yelkovan</span> <span class="g">sağ taraftaysa</span> “geçiyor” deriz.</p><p>Yelkovan 12\'den yeni ayrıldı, aşağı iniyor. Saat başını ne kadar geçtiğini söyleriz.</p><ol class="adimlar"><li><span><span class="a">Akrep</span> hangi sayıyı geçti? 3\'ü.</span></li><li><span><span class="y">Yelkovan</span> kaç dakika gösteriyor? 4\'te duruyor: 5, 10, 15, 20.</span></li><li><span>Söyle: Saat <span class="a">3\'ü</span> <span class="y">20</span> <span class="g">geçiyor</span>.</span></li></ol>',
+  dugme:{ad:'5 dakika ilerlet',is:c=>{let t=c.al()+5;if(dakOf(t)>=30||dakOf(t)===0)t=T(saatOf(t)+(dakOf(t)===0?0:1),5);c.ver(t)}},
+  soru:{q:'Akrep 6\'yı geçmiş. Yelkovan 2\'de. Saat kaç?',sec:["Saat 6'yı 10 geçiyor","Saat 6'ya 10 var","Saat 6'yı 2 geçiyor","Saat 2'yi 6 geçiyor"],dogru:"Saat 6'yı 10 geçiyor",neden:'Yelkovan 2\'de: 5, 10. Sağ tarafta olduğu için geçiyor. Saat 6\'yı 10 geçiyor.'}},
+ {baslik:'Var',t:T(4,50),sec:{yari:true,dkEtiket:'var'},canli:true,
+  govde:'<p class="buyuk"><span class="y">Yelkovan</span> <span class="v">sol taraftaysa</span> “var” deriz.</p><p>Yelkovan 6\'yı geçti, artık yukarı, 12\'ye tırmanıyor. Yeni saate ne kadar kaldığını söyleriz.</p><ol class="adimlar"><li><span><span class="a">Akrep</span> hangi sayıya gidiyor? 5\'e. Daha varmadı.</span></li><li><span><span class="y">Yelkovanın</span> 12\'ye varmasına kaç dakika kaldı? 10\'da duruyor: 5, 10.</span></li><li><span>Söyle: Saat <span class="a">5\'e</span> <span class="y">10</span> <span class="v">var</span>.</span></li></ol><div class="kural">Dikkat: “geçiyor” derken akrebin geçtiği sayıyı, “var” derken gittiği sayıyı söyleriz.</div>',
+  dugme:{ad:'5 dakika ilerlet',is:c=>{let t=c.al()+5;if(dakOf(t)===0)t=T(saatOf(t),35);c.ver(t)}},
+  soru:{q:'Akrep 9\'a gidiyor. Yelkovan 9\'da. Saat kaç?',sec:["Saat 8'i çeyrek geçiyor","Saat 8'e çeyrek var","Saat 9'a çeyrek var","Saat 9'u çeyrek geçiyor"],dogru:"Saat 9'a çeyrek var",neden:'Yelkovan sol tarafta, 12\'ye 15 dakika kalmış. 15 dakika çeyrektir. Akrep 9\'a gidiyor: Saat 9\'a çeyrek var.'}},
+ {baslik:'Hepsi bir arada',t:T(3,0),sec:{yari:true,dkEtiket:'iki'},canli:true,cevir:true,
+  govde:'<p class="buyuk">Önce hep <span class="y">yelkovana</span> bak. Nerede duruyor?</p><div class="dortlu" id="dortlu"><div data-k="tam">12\'de<br>Tam saat</div><div data-k="bucuk">6\'da<br>Buçuk</div><div data-k="gec"><span class="g">Sağ tarafta</span><br>…geçiyor</div><div data-k="var"><span class="v">Sol tarafta</span><br>…var</div></div><p>Yelkovanı parmağınla çevir ya da düğmelere bas. Saatin nasıl okunduğunu altında gör.</p>',
+  dugmeler:[{ad:'5 dakika geri',is:c=>c.ver(c.al()-5)},{ad:'5 dakika ileri',is:c=>c.ver(c.al()+5)}],
+  soru:{q:'Yelkovan sol taraftaysa ne deriz?',sec:['Geçiyor','Var','Buçuk','Tam'],dogru:'Var',neden:'Sağ taraf geçiyor, sol taraf var.'}}
+];
+
+function dersCiz(){
+  durdur();
+  const i=D.ders,L=DERSLER[i];
+  let t=L.t,sec=L.sec;
+  ana.innerHTML='<div style="display:flex;flex-direction:column;gap:14px">'
+   +'<nav class="noktalar" aria-label="Ders ekranları">'+DERSLER.map((d,k)=>'<button data-k="'+k+'" class="'+(D.bitenDers.includes(k)?'bitti':'')+'" '+(k===i?'aria-current="true"':'')+' title="'+d.baslik+'">'+(k+1)+'</button>').join('')+'</nav>'
+   +'<section class="kart"><div class="saatkutu"><div id="saat"'+(L.cevir?' class="cevir"':'')+'></div><div class="altyazi" id="altyazi"></div><div class="dugmeler" id="dugmeler"></div></div>'
+   +'<div class="anlatim"><div class="etiket">Ekran '+(i+1)+' / '+DERSLER.length+'</div><h2>'+L.baslik+'</h2>'+L.govde
+   +'<div class="soru"><div class="q">Sıra sende: '+L.soru.q+'</div><div class="secenekler" id="secenekler"></div><div class="geri" id="geri" aria-live="polite"></div></div>'
+   +'<div class="gezin"><button class="btn" id="onceki"'+(i===0?' disabled':'')+'>Geri</button><button class="btn ana" id="ileri">'+(i===DERSLER.length-1?'Uygulamaya geç':'İleri')+'</button></div>'
+   +'</div></section></div>';
+  const saatEl=$('saat'),alt=$('altyazi');
+  const c={al:()=>t,yaz:h=>{alt.innerHTML=h},
+    ver:(yeni,yeniSec)=>{t=((yeni%720)+720)%720;if(yeniSec)sec=yeniSec;saatEl.innerHTML=saatSVG(t,sec);if(L.canli)alt.innerHTML=okuRenkli(t);
+      const d=$('dortlu');if(d){const m=dakOf(t),k=m===0?'tam':m===30?'bucuk':m<30?'gec':'var';d.querySelectorAll('div').forEach(x=>x.classList.toggle('yanik',x.dataset.k===k))}}};
+  c.ver(t);
+  if(L.cevir)cevrilebilir(saatEl,c.al,c.ver);
+  const dk=$('dugmeler');
+  (L.dugmeler||(L.dugme?[L.dugme]:[])).forEach(b=>{const e=document.createElement('button');e.className='btn';e.textContent=b.ad;e.onclick=()=>b.is(c);dk.appendChild(e)});
+  if(L.canli)dk.appendChild(dinleDugmesi(()=>oku(t)));
+  const geri=$('geri');
+  karistir(L.soru.sec).forEach(s=>{const b=document.createElement('button');b.className='sec';b.textContent=s;
+    b.onclick=()=>{if(s===L.soru.dogru){b.classList.add('dogru');$('secenekler').querySelectorAll('button').forEach(x=>x.disabled=true);
+        geri.className='geri iyi';geri.textContent='Doğru! '+L.soru.neden;
+        if(!D.bitenDers.includes(i)){D.bitenDers.push(i);yildizVer(1);ana.querySelector('.noktalar button[data-k="'+i+'"]').classList.add('bitti')}
+      }else{b.classList.add('yanlis');b.disabled=true;geri.className='geri tekrar';geri.textContent='Olmadı. Anlatıma bir daha bak, sonra tekrar dene.'}};
+    $('secenekler').appendChild(b)});
+  ana.querySelectorAll('.noktalar button').forEach(b=>b.onclick=()=>{D.ders=+b.dataset.k;kaydet();dersCiz()});
+  $('onceki').onclick=()=>{if(D.ders>0){D.ders--;kaydet();dersCiz();window.scrollTo(0,0)}};
+  $('ileri').onclick=()=>{if(D.ders<DERSLER.length-1){D.ders++;kaydet();dersCiz();window.scrollTo(0,0)}else gorunumSec('uyg')};
+}
+
+/* ---------- Uygulama ---------- */
+const SEVIYELER=[
+ {ad:'Tam saat',dk:[0]},
+ {ad:'Buçuk',dk:[30]},
+ {ad:'Çeyrek',dk:[15,45]},
+ {ad:'Geçiyor',dk:[5,10,15,20,25]},
+ {ad:'Var',dk:[35,40,45,50,55]},
+ {ad:'Karışık',dk:[0,5,10,15,20,25,30,35,40,45,50,55]}
+];
+const HEDEF=10;
+let S=null; // o anki soru
+function yeniSoru(){
+  const sv=SEVIYELER[D.seviye];let t;
+  do{t=T(1+Math.floor(Math.random()*12),rast(sv.dk))}while(S&&t===S.t);
+  S={t,ilkDeneme:true,ipucu:0,bitti:false,kur:T(12,0)};
+  if(D.mod==='oku'){
+    const h=saatOf(t),m=dakOf(t),dogru=oku(t),havuz=[];
+    if(m>0&&m!==30){havuz.push(oku(T(h,60-m)));            // geçiyor/var karışması
+      havuz.push(m<30?"Saat "+BELIRTME[sonraki(h)]+" "+(m===15?"çeyrek":m)+" geçiyor":"Saat "+YONELME[h]+" "+(m===45?"çeyrek":60-m)+" var"); // yanlış saat
+      if(m!==15&&m!==45)havuz.push(m<30?"Saat "+BELIRTME[h]+" "+m/5+" geçiyor":"Saat "+YONELME[sonraki(h)]+" "+m/5+" var");} // 5'er saymayı unutma
+    if(m===30){havuz.push(oku(T(h+1,30)));havuz.push('Saat 6 buçuk')}
+    if(m===0){havuz.push('Saat 12');havuz.push(oku(T(h+1,0)))}
+    const tek=[...new Set(karistir(havuz).filter(x=>x!==dogru))].slice(0,3);
+    while(tek.length<3){const r=oku(T(1+Math.floor(Math.random()*12),rast(sv.dk)));if(r!==dogru&&!tek.includes(r))tek.push(r)}
+    S.sec=karistir([dogru,...tek]);S.dogru=dogru;
+  }
+}
+function uygCiz(){
+  durdur();
+  if(!S)yeniSoru();
+  const sv=SEVIYELER[D.seviye],oku_=D.mod==='oku',il=Math.min(D.ilerleme[D.seviye],HEDEF);
+  ana.innerHTML='<div style="display:flex;flex-direction:column;gap:14px">'
+   +'<div class="secim"><span class="ad">Oyun</span><button class="cip" data-mod="oku" aria-pressed="'+oku_+'">Saati oku</button><button class="cip" data-mod="kur" aria-pressed="'+!oku_+'">Saati kur</button></div>'
+   +'<div class="secim"><span class="ad">Seviye</span>'+SEVIYELER.map((s,k)=>'<button class="cip" data-sv="'+k+'" aria-pressed="'+(k===D.seviye)+'">'+(k+1)+'. '+s.ad+(D.ilerleme[k]>=HEDEF?' <small>(tamam)</small>':'')+'</button>').join('')+'</div>'
+   +'<section class="kart"><div class="saatkutu"><div id="saat"'+(oku_?'':' class="cevir"')+'></div><div class="altyazi" id="altyazi"></div><div class="dugmeler" id="dugmeler"></div></div>'
+   +'<div class="anlatim"><div class="etiket">'+sv.ad+' seviyesi: '+il+' / '+HEDEF+' doğru</div><div class="cubuk"><i style="width:'+il*100/HEDEF+'%"></i></div>'
+   +(oku_?'<h2>Saat kaç?</h2><div class="secenekler" id="secenekler"></div>'
+         :'<p>Kolları çevir ve saati şöyle yap:</p><div class="hedef">'+okuRenkli(S.t)+'</div><p>Yelkovanı parmağınla çevirebilir ya da düğmeleri kullanabilirsin.</p>')
+   +'<div class="geri" id="geri" aria-live="polite"></div><div class="ipuclari" id="ipuclari"></div>'
+   +'<div class="gezin"><button class="btn ipucu" id="ipucuBtn">İpucu ver</button>'+(oku_?'':'<button class="btn ana" id="kontrol">Kontrol et</button>')+'<button class="btn ana" id="sonraki" hidden>Sonraki soru</button></div>'
+   +'</div></section></div>';
+  const saatEl=$('saat'),geri=$('geri'),alt=$('altyazi');
+  const bitir=()=>{S.bitti=true;geri.className='geri iyi';
+    geri.innerHTML=(S.ilkDeneme?rast(['Harika!','Aferin!','Süpersin!','Tam isabet!']):'Doğru, bu sefer oldu!')+' '+okuRenkli(S.t)+'.';
+    if(S.ilkDeneme){D.ilerleme[D.seviye]=Math.min(HEDEF,D.ilerleme[D.seviye]+1);yildizVer(1);
+      const n=D.ilerleme[D.seviye];ana.querySelector('.etiket').textContent=sv.ad+' seviyesi: '+n+' / '+HEDEF+' doğru';ana.querySelector('.cubuk i').style.width=n*100/HEDEF+'%';
+      if(n===HEDEF)geri.innerHTML+=' Bu seviyeyi tamamladın.'+(D.seviye<5?' Sıradaki seviyeye geçebilirsin.':'')}
+    kaydet();$('sonraki').hidden=false;$('ipucuBtn').hidden=true;const k=$('kontrol');if(k)k.hidden=true;};
+  if(oku_){
+    saatEl.innerHTML=saatSVG(S.t,{gizli:true});
+    S.sec.forEach(s=>{const b=document.createElement('button');b.className='sec';b.textContent=s;
+      b.onclick=()=>{if(S.bitti)return;if(s===S.dogru){b.classList.add('dogru');$('secenekler').querySelectorAll('button').forEach(x=>x.disabled=true);bitir()}
+        else{b.classList.add('yanlis');b.disabled=true;S.ilkDeneme=false;geri.className='geri tekrar';geri.textContent='Olmadı, tekrar dene. İstersen ipucu al.'}};
+      $('secenekler').appendChild(b)});
+  }else{
+    const ver=t=>{if(S.bitti)return;S.kur=((t%720)+720)%720;saatEl.innerHTML=saatSVG(S.kur,{gizli:true})};
+    saatEl.innerHTML=saatSVG(S.kur,{gizli:true});alt.innerHTML='<small style="font-size:16px;color:var(--soluk)">Hedef</small><br>'+okuRenkli(S.t);
+    cevrilebilir(saatEl,()=>S.kur,ver);
+    [['1 saat geri',-60],['5 dk geri',-5],['5 dk ileri',5],['1 saat ileri',60]].forEach(([ad,f])=>{const e=document.createElement('button');e.className='btn';e.textContent=ad;e.onclick=()=>ver(S.kur+f);$('dugmeler').appendChild(e)});
+    $('dugmeler').appendChild(dinleDugmesi(()=>oku(S.t)));
+    $('kontrol').onclick=()=>{if(S.kur===S.t%720){saatEl.innerHTML=saatSVG(S.t,{yari:dakOf(S.t)%30!==0});bitir()}
+      else{S.ilkDeneme=false;geri.className='geri tekrar';
+        const yh=saatOf(S.kur)!==saatOf(S.t),ym=dakOf(S.kur)!==dakOf(S.t);
+        geri.innerHTML='Senin saatin: '+okuRenkli(S.kur)+'. '+(ym?'<span class="y">Yelkovanın</span> yerine bir daha bak. ':'')+(yh&&!ym?'<span class="a">Akrebin</span> yerine bir daha bak.':'')}};
+  }
+  $('ipucuBtn').onclick=()=>{const ip=ipuclari(S.t),son=oku_?ip.length:ip.length-1; // "kur" oyununda cevap satırı zaten hedefte yazıyor
+    S.ilkDeneme=false;
+    if(S.ipucu<son){const d=document.createElement('div');
+      d.innerHTML=oku_?ip[S.ipucu]:kurIpucu(S.t)[S.ipucu];$('ipuclari').appendChild(d);S.ipucu++}
+    if(S.ipucu>=(oku_?ip.length:kurIpucu(S.t).length))$('ipucuBtn').disabled=true;};
+  $('sonraki').onclick=()=>{yeniSoru();uygCiz()};
+  ana.querySelectorAll('[data-mod]').forEach(b=>b.onclick=()=>{D.mod=b.dataset.mod;S=null;kaydet();uygCiz()});
+  ana.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{D.seviye=+b.dataset.sv;S=null;kaydet();uygCiz()});
+}
+function kurIpucu(t){
+  const h=saatOf(t),m=dakOf(t),n=sonraki(h);
+  if(m===0)return['Tam saat. <span class="y">Yelkovanı</span> 12\'ye getir.','<span class="a">Akrebi</span> '+YONELME[h]+' getir.'];
+  if(m===30)return['Buçuk demek yarım tur demek. <span class="y">Yelkovanı</span> 6\'ya getir.','<span class="a">Akrep</span> '+h+' ile '+n+' arasında durmalı.'];
+  if(m<30)return['<span class="g">Geçiyor</span> dediği için yelkovan sağ tarafta olacak.',(m===15?'Çeyrek 15 dakikadır. ':'')+'Beşer say: '+beserSay(m/5)+'. <span class="y">Yelkovanı</span> '+YONELME[m/5]+' getir.','<span class="a">Akrep</span> '+BELIRTME[h]+' biraz geçmiş olmalı.'];
+  return['<span class="v">Var</span> dediği için yelkovan sol tarafta olacak.',(m===45?'Çeyrek 15 dakikadır. ':'')+'12\'den geriye beşer say: '+beserSay((60-m)/5)+'. <span class="y">Yelkovanı</span> '+YONELME[m/5]+' getir.','<span class="a">Akrep</span> '+YONELME[n]+' yaklaşmış ama daha varmamış olmalı.'];
+}
+
+/* ---------- Başlangıç ---------- */
+function gorunumSec(g){D.gorunum=g;kaydet();
+  $('sekDers').setAttribute('aria-selected',g==='ders');$('sekUyg').setAttribute('aria-selected',g==='uyg');
+  if(g==='ders')dersCiz();else uygCiz();window.scrollTo(0,0)}
+$('sekDers').onclick=()=>gorunumSec('ders');
+$('sekUyg').onclick=()=>gorunumSec('uyg');
+function basla(ek){yukle(ek);D.ders=Math.max(0,Math.min(DERSLER.length-1,D.ders|0));D.seviye=Math.max(0,Math.min(5,D.seviye|0));
+  $('yildizSayi').textContent=D.yildiz;gorunumSec(D.gorunum==='uyg'?'uyg':'ders');
+  try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>D)}catch(e){}}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(basla);else basla((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+</script>
+</body>
+</html>
